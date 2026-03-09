@@ -2,90 +2,107 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trading TP / SL Calculator</title>
 
 <style>
+/* Reset et base */
 body{
-font-family:Segoe UI,Arial;
-background:#0b0f1a;
-color:white;
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
+  font-family:Segoe UI,Arial,sans-serif;
+  background:#0b0f1a;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  margin:0;
+  padding:0 10px;
 }
 
+/* Container central */
 .container{
-background:#131a2a;
-padding:35px;
-border-radius:14px;
-width:450px;
-box-shadow:0 0 30px rgba(0,0,0,0.6);
+  background:#131a2a;
+  padding:30px 25px;
+  border-radius:14px;
+  width:100%;
+  max-width:450px;
+  box-shadow:0 0 30px rgba(0,0,0,0.6);
+  box-sizing:border-box;
 }
 
+/* Titres et labels */
 h2{
-text-align:center;
-margin-bottom:25px;
+  text-align:center;
+  margin-bottom:20px;
 }
 
 label{
-font-size:14px;
-color:#aab3c5;
+  font-size:14px;
+  color:#aab3c5;
 }
 
-input,select{
-width:100%;
-padding:11px;
-margin-top:6px;
-margin-bottom:16px;
-border-radius:6px;
-border:none;
-background:#1c2335;
-color:white;
-font-size:14px;
+/* Inputs et select */
+input, select{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  margin-bottom:16px;
+  border-radius:6px;
+  border:none;
+  background:#1c2335;
+  color:white;
+  font-size:16px;
+  box-sizing:border-box;
 }
 
+/* Bouton */
 button{
-width:100%;
-padding:14px;
-font-size:16px;
-font-weight:bold;
-background:linear-gradient(90deg,#3b82f6,#22c55e);
-border:none;
-border-radius:6px;
-cursor:pointer;
+  width:100%;
+  padding:14px;
+  font-size:16px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#3b82f6,#22c55e);
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.2s;
+}
+button:hover{
+  opacity:0.9;
 }
 
+/* Résultats */
 .result{
-margin-top:25px;
-padding:20px;
-background:#0b0f1a;
-border-radius:8px;
-font-size:16px;
-line-height:1.7;
+  margin-top:25px;
+  padding:20px;
+  background:#0b0f1a;
+  border-radius:8px;
+  font-size:16px;
+  line-height:1.7;
+  word-wrap:break-word;
 }
 
 .tp1{
-color:#22c55e;
-font-weight:bold;
-font-size:18px;
+  color:#22c55e;
+  font-weight:bold;
+  font-size:18px;
 }
 
 .tp2{
-color:#3ddc84;
-font-weight:bold;
-font-size:18px;
+  color:#3ddc84;
+  font-weight:bold;
+  font-size:18px;
 }
 
 .sl{
-color:#ef4444;
-font-weight:bold;
-font-size:18px;
+  color:#ef4444;
+  font-weight:bold;
+  font-size:18px;
 }
 
 .points{
-color:#60a5fa;
-font-weight:bold;
+  color:#60a5fa;
+  font-weight:bold;
 }
 </style>
 </head>
@@ -98,14 +115,14 @@ font-weight:bold;
 
 <label>Actif</label>
 <select id="asset">
-<option value="gold">GOLD (XAUUSD)</option>
-<option value="btc">BTCUSD</option>
+  <option value="gold">GOLD (XAUUSD)</option>
+  <option value="btc">BTCUSD</option>
 </select>
 
 <label>Position</label>
 <select id="type">
-<option value="buy">BUY</option>
-<option value="sell">SELL</option>
+  <option value="buy">BUY</option>
+  <option value="sell">SELL</option>
 </select>
 
 <label>Prix d'entrée</label>
@@ -124,48 +141,44 @@ font-weight:bold;
 </div>
 
 <script>
-
 const GOLD_POINT = 8.39;
 const BTC_POINT = 0.0862;
 
 function calcul(){
+  let asset = document.getElementById("asset").value;
+  let entry = parseFloat(document.getElementById("entry").value);
+  let lot = parseFloat(document.getElementById("lot").value);
+  let profit = parseFloat(document.getElementById("profit").value);
+  let type = document.getElementById("type").value;
 
-let asset = document.getElementById("asset").value;
-let entry = parseFloat(document.getElementById("entry").value);
-let lot = parseFloat(document.getElementById("lot").value);
-let profit = parseFloat(document.getElementById("profit").value);
-let type = document.getElementById("type").value;
+  let baseValue = (asset==="gold") ? GOLD_POINT : BTC_POINT;
+  let pointValue = baseValue * (lot / 0.1);
 
-let baseValue = (asset==="gold") ? GOLD_POINT : BTC_POINT;
+  let points = profit / pointValue;
+  let pointsTP2 = points * 1.5;
 
-let pointValue = baseValue * (lot / 0.1);
+  let tp1, tp2, sl;
 
-let points = profit / pointValue;
-let pointsTP2 = points * 1.5;
+  if(type==="buy"){
+    tp1 = entry + points;
+    tp2 = entry + pointsTP2;
+    sl = entry - points;
+  }else{
+    tp1 = entry - points;
+    tp2 = entry - pointsTP2;
+    sl = entry + points;
+  }
 
-let tp1, tp2, sl;
-
-if(type==="buy"){
-tp1 = entry + points;
-tp2 = entry + pointsTP2;
-sl = entry - points;
-}else{
-tp1 = entry - points;
-tp2 = entry - pointsTP2;
-sl = entry + points;
+  document.getElementById("result").innerHTML=
+    "Valeur d'un point : <b>"+pointValue.toFixed(4)+" €</b><br><br>"+
+    "Points nécessaires : <span class='points'>"+points.toFixed(2)+"</span><br>"+
+    "Points TP2 : <span class='points'>"+pointsTP2.toFixed(2)+"</span><br><br>"+
+    "Take Profit 1 : <span class='tp1'>"+tp1.toFixed(2)+"</span><br>"+
+    "Take Profit 2 : <span class='tp2'>"+tp2.toFixed(2)+"</span><br>"+
+    "Stop Loss : <span class='sl'>"+sl.toFixed(2)+"</span><br><br>"+
+    "Gain cible : <b>"+profit.toFixed(2)+" €</b><br>"+
+    "Perte max : <b>"+profit.toFixed(2)+" €</b>";
 }
-
-document.getElementById("result").innerHTML=
-"Valeur d'un point : <b>"+pointValue.toFixed(4)+" €</b><br><br>"+
-"Points nécessaires : <span class='points'>"+points.toFixed(2)+"</span><br>"+
-"Points TP2 : <span class='points'>"+pointsTP2.toFixed(2)+"</span><br><br>"+
-"Take Profit 1 : <span class='tp1'>"+tp1.toFixed(2)+"</span><br>"+
-"Take Profit 2 : <span class='tp2'>"+tp2.toFixed(2)+"</span><br>"+
-"Stop Loss : <span class='sl'>"+sl.toFixed(2)+"</span><br><br>"+
-"Gain cible : <b>"+profit.toFixed(2)+" €</b><br>"+
-"Perte max : <b>"+profit.toFixed(2)+" €</b>";
-}
-
 </script>
 
 </body>
